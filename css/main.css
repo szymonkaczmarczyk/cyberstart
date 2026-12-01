@@ -13,6 +13,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -85,6 +87,14 @@ samp {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--r-sm);
+}
+
+#main {
+  flex: 1 0 auto;
+}
+
+#main:focus {
+  outline: none;
 }
 
 [hidden] {
@@ -349,6 +359,16 @@ samp {
   align-items: center;
 }
 
+@media (max-width: 599px) {
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+.btn-flush {
+  margin-inline-start: calc(-1 * var(--s-3));
+}
+
 .tag {
   justify-self: start;
   width: fit-content;
@@ -518,6 +538,10 @@ samp {
   .game-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .game-card.fill-md {
+    grid-column: span 2;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -525,8 +549,17 @@ samp {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .game-card.is-featured {
+  .game-card.is-featured,
+  .game-card.fill-lg-2 {
     grid-column: span 2;
+  }
+
+  .game-card.fill-md:not(.fill-lg-2, .fill-lg-3) {
+    grid-column: auto;
+  }
+
+  .game-card.fill-lg-3 {
+    grid-column: 1 / -1;
   }
 }
 
@@ -614,7 +647,8 @@ samp {
   line-height: 1.55;
 }
 
-.game-card.is-featured .game-card-body p {
+.game-card.is-featured .game-card-body p,
+.game-card[class*='fill-'] .game-card-body p {
   font-size: var(--fs-body);
   max-width: 48ch;
 }
@@ -658,7 +692,7 @@ samp {
 
 @media (min-width: 768px) {
   .site-footer .container {
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
   }
 }
@@ -1191,6 +1225,30 @@ samp {
   color: var(--text-muted);
 }
 
+.empty h1,
+.empty h2 {
+  color: var(--text);
+}
+
+.not-found {
+  padding-block: var(--s-7);
+}
+
+.not-found-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.not-found-icon .icon {
+  width: 28px;
+  height: 28px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1253,16 +1311,17 @@ samp {
 }
 
 .badge-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 30px));
   gap: 6px;
+  width: 100%;
 }
 
 .badge-mini {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--surface-2);
   color: var(--text-muted);

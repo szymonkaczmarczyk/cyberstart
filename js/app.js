@@ -129,7 +129,7 @@ function renderHub() {
       h('span', { class: 'tag tag-accent' }, icon('shield'), `${GAMES.length} ${plural(GAMES.length, 'minigra', 'minigry', 'minigier')}, po polsku, od zera`),
       h('h1', { class: 't-h1', html: 'Ucz się chronić sieci i dane, <span>grając</span>' }),
       h('p', { class: 't-lead', text: 'Krótkie gry, w których zdobywasz flagi w terminalu Linuksa, rozpoznajesz phishing, ustawiasz firewall, czytasz logi jak analityk SOC i prowadzisz reakcję na ransomware. Każda zaczyna się od minuty teorii napisanej dla osób, które dopiero startują.' }),
-      h('div', { class: 'btn-row' }, cta, h('a', { class: 'btn btn-secondary', href: '#mapa' }, icon('map'), h('span', { text: 'Zobacz mapę nauki' })))
+      h('div', { class: 'btn-row hero-actions' }, cta, h('a', { class: 'btn btn-secondary', href: '#mapa' }, icon('map'), h('span', { text: 'Zobacz mapę nauki' })))
     ),
     statsCard(stats)
   );
@@ -149,7 +149,7 @@ function renderHub() {
           h('h2', { class: 't-h3', id: `cat-${category.id}`, text: category.title }),
           h('p', { text: category.description })
         ),
-        h('div', { class: 'game-grid' }, games.map((game, i) => gameCard(game, i === 0 && games.length > 1)))
+        h('div', { class: 'game-grid' }, games.map((game, i) => gameCard(game, i === 0 && games.length > 1, i === games.length - 1 ? lastCardSpan(games.length) : '')))
       );
     })
   );
@@ -188,7 +188,7 @@ function todaySection() {
       h('span', { class: 'tag' }, icon('award'), 'Odznaki'),
       h('p', { class: 'today-number' }, h('strong', { text: `${earned}/${badges.length}` }), ' zdobytych'),
       h('div', { class: 'badge-strip', 'aria-hidden': 'true' }, badges.slice(0, 8).map((badge) => h('span', { class: `badge-mini${badge.earned ? ' is-earned' : ''}` }, icon(badge.icon)))),
-      h('a', { class: 'btn btn-ghost btn-sm', href: '#odznaki' }, h('span', { text: 'Zobacz wszystkie' }), icon('chevronRight'))
+      h('a', { class: 'btn btn-ghost btn-sm btn-flush', href: '#odznaki' }, h('span', { text: 'Zobacz wszystkie' }), icon('chevronRight'))
     )
   );
 }
@@ -234,20 +234,30 @@ function statsCard(stats) {
       { class: 'stat-grid' },
       h('div', { class: 'stat' }, h('strong', { text: `${stats.completed}/${GAMES.length}` }), h('span', { text: 'ukończone' })),
       h('div', { class: 'stat' }, h('strong', { text: String(stats.xp) }), h('span', { text: 'XP' })),
-      h('div', { class: 'stat' }, h('strong', { text: String(GAMES.reduce((sum, g) => sum + g.minutes, 0)) }), h('span', { text: 'minut nauki' }))
+      h('div', { class: 'stat' }, h('strong', { text: String(GAMES.filter((game) => !getResult(game.id)).reduce((sum, game) => sum + game.minutes, 0)) }), h('span', { text: 'min do końca' }))
     ),
     h('p', { class: 't-small t-muted', text: nextInfo }),
     h('p', { class: 't-small t-muted', text: 'Postęp zapisuje się tylko w tej przeglądarce. Nic nie jest wysyłane.' })
   );
 }
 
-function gameCard(game, featured) {
+function lastCardSpan(count) {
+  const featured = count > 1 ? 1 : 0;
+  const spans = [];
+  if (count % 2 === 1) spans.push('fill-md');
+  const rest = (count + featured) % 3;
+  if (rest === 1) spans.push('fill-lg-3');
+  if (rest === 2) spans.push('fill-lg-2');
+  return spans.join(' ');
+}
+
+function gameCard(game, featured, fill = '') {
   const result = getResult(game.id);
   const badge = game.badge?.() ?? null;
   const number = String(GAMES.indexOf(game) + 1).padStart(2, '0');
   return h(
     'a',
-    { class: `game-card${featured ? ' is-featured' : ''}`, href: `#/gra/${game.id}`, 'aria-label': `${number}. ${game.title}${result ? `, ukończono, ${result.xp} XP` : ''}` },
+    { class: ['game-card', featured ? 'is-featured' : '', fill].filter(Boolean).join(' '), href: `#/gra/${game.id}`, 'aria-label': `${number}. ${game.title}${result ? `, ukończono, ${result.xp} XP` : ''}` },
     h('div', { class: 'game-card-top' }, h('span', { class: 'game-icon' }, icon(game.icon)), badge ? h('span', { class: 'attention' }, h('span', { class: 'attention-dot', 'aria-hidden': 'true' }), badge) : null, h('span', { class: 'game-num', text: number })),
     h('div', { class: 'game-card-body' }, h('h3', { class: 't-h4', text: game.title }), h('p', { text: game.summary })),
     h(
@@ -272,7 +282,7 @@ function renderGame(game) {
   const view = h(
     'div',
     { class: 'game-view container' },
-    h('div', {}, h('a', { class: 'btn btn-ghost', href: '#/' }, icon('arrowLeft'), h('span', { text: 'Wróć do mapy' }))),
+    h('div', {}, h('a', { class: 'btn btn-ghost btn-flush', href: '#/' }, icon('arrowLeft'), h('span', { text: 'Wróć do mapy' }))),
     h(
       'header',
       { class: 'game-head' },
@@ -283,9 +293,9 @@ function renderGame(game) {
         h('span', { class: 'tag' }, icon('clock'), `${game.minutes} min`),
         result ? h('span', { class: 'tag' }, icon('trophy'), `Najlepszy wynik: ${result.xp} XP`) : null
       ),
-      game.levels ? levelSwitch() : null,
       h('h1', { class: 't-h2', text: game.title }),
-      h('p', { class: 't-lead', text: game.summary })
+      h('p', { class: 't-lead', text: game.summary }),
+      game.levels ? levelSwitch() : null
     ),
     h(
       'details',
@@ -399,7 +409,8 @@ function renderNotFound() {
       { class: 'container game-view' },
       h(
         'div',
-        { class: 'empty' },
+        { class: 'empty not-found' },
+        h('span', { class: 'not-found-icon', 'aria-hidden': 'true' }, icon('map')),
         h('span', { class: 'tag' }, icon('alert'), 'Błąd 404'),
         h('h1', { class: 't-h3', text: 'Tej strony nie ma na mapie' }),
         h('p', { text: 'Adres mógł się zmienić albo zawiera literówkę. To zresztą dobra lekcja: zawsze patrz, dokąd prowadzi link.' }),
